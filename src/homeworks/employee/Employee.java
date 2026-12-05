@@ -1,6 +1,9 @@
+
 package homeworks.employee;
 
 import java.util.Objects;
+
+import homeworks.employee.exception.InvalidSalaryException;
 
 public class Employee {
 
@@ -11,16 +14,33 @@ public class Employee {
     private Company company;
     private String position;
 
+    private EmployeeStatus status;
+    private Department department;
+
+
     public Employee() {
+        this.status = EmployeeStatus.ACTIVE;
     }
 
-    public Employee(String name, String surname, String employeeID, double salary, Company company, String position) {
+
+    public Employee(String name, String surname, String employeeID,
+                    double salary, Company company, String position) {
+        this(name, surname, employeeID, salary, company, position, null);
+    }
+
+
+    public Employee(String name, String surname, String employeeID,
+                    double salary, Company company, String position,
+                    Department department) {
+
         this.name = name;
         this.surname = surname;
         this.employeeID = employeeID;
-        this.salary = salary;
+        setSalary(salary);
         this.company = company;
         this.position = position;
+        this.department = department;
+        this.status = EmployeeStatus.ACTIVE;
     }
 
     public String getName() {
@@ -52,9 +72,12 @@ public class Employee {
     }
 
     public void setSalary(double salary) {
+        if (salary <= 0) {
+            throw new InvalidSalaryException("salary must be greater than 0.");
+        }
+
         this.salary = salary;
     }
-
     public Company getCompany() {
         return company;
     }
@@ -71,28 +94,41 @@ public class Employee {
         this.position = position;
     }
 
-    @Override
-    public String toString() {
-        return "Name: " + name +
-                "\nSurname: " + surname +
-                "\nEmployee ID: " + employeeID +
-                "\nSalary: " + salary +
-                "\nCompany: " + company.getName() +
-                "\nPosition: " + position;
+    public EmployeeStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(EmployeeStatus status) {
+        this.status = status;
+    }
+
+    public Department getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(Department department) {
+        this.department = department;
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
+    public String toString() {
+        return "Employee{" +
+                "name='" + name + '\'' +
+                ", surname='" + surname + '\'' +
+                ", employeeID='" + employeeID + '\'' +
+                ", salary=" + salary +
+                ", company=" + (company != null ? company.getName() : "none") +
+                ", position='" + position + '\'' +
+                ", status=" + status +
+                ", department=" + department +
+                '}';
+    }
 
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
-
-        Employee employee = (Employee) obj;
-
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Employee employee = (Employee) o;
         return Objects.equals(employeeID, employee.employeeID);
     }
 
